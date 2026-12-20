@@ -187,17 +187,17 @@ const COURSES = [
       {mode:"버스·택시", from:"행궁동", m:"15~20 (어림값)", to:"수원역", text:"네이버 지도로 확인"},
       {l:"수인분당", from:"수원", dir:"오이도·인천 방면", n:7, m:25, to:"중앙"}]}
    ]},
- { id:"c", name:"행궁동 도자기", short:"도자기", tag:"미술관 + 도자기 공방 + 파스타", travel:"50분", back:"20:00", home:"21:00",
-   warn:"<b>확인한 것</b> 도자기 공방은 12월 24·25일 예약을 열었음(11월 26일 공식 인스타). 25일(금)은 미술관 정기 휴관일(월)이 아님. 운멜로키친은 11:30~21:30, 15:00~16:30 쉼(블로그·맛집 사이트). 수원시립미술관 행궁 본관은 동절기 10:00~18:00, 성인 4,000원. <b>확인 못 한 것</b> 공방 남은 자리, 운멜로키친 25일 자리.",
+ { id:"c", name:"행궁동 향수", short:"향수", tag:"미술관 + 향수 공방 + 파스타", travel:"50분", back:"20:00", home:"21:00",
+   warn:"<b>확인한 것</b> 향수 공방은 2026년 5월 방문 게시물까지 확인(25일 영업은 미확인). 25일(금)은 미술관 정기 휴관일(월)이 아님. 운멜로키친은 11:30~21:30, 15:00~16:30 쉼(블로그·맛집 사이트). 수원시립미술관 행궁 본관은 동절기 10:00~18:00, 성인 4,000원. <b>확인 못 한 것</b> 공방 남은 자리, 운멜로키친 25일 자리.",
    rain:"미술관·공방·카페는 실내. 걸을 때만 우산 필요.",
-   src:[["인스타: 크리스마스 예약 오픈","https://www.instagram.com/p/DgM6tgDGBll/"],["운멜로키친(다이닝코드)","https://www.diningcode.com/profile.php?rid=EKiK8Gu21EP4"],["수원시립미술관 관람 안내","https://suma.suwon.go.kr/views/info.do"]],
+   src:[["인스타: 뤼미에르퍼퓸 수원 방문 후기","https://www.instagram.com/p/DYBpNZRzV0V/"],["운멜로키친(다이닝코드)","https://www.diningcode.com/profile.php?rid=EKiK8Gu21EP4"],["수원시립미술관 관람 안내","https://suma.suwon.go.kr/views/info.do"]],
    stops:[
     {t:"11:30", e:"12:20", k:"이동", title:"안산 → 행궁동", legs:[
       {l:"수인분당", from:"중앙", dir:"수원·왕십리 방면", n:7, m:25, to:"수원", tip:"버스나 택시로 갈아타기", note:"시간은 어림값"},
       {mode:"버스·택시", from:"수원역", m:"15~20 (어림값)", to:"행궁동", text:"네이버 지도로 확인"}]},
     {t:"12:40", e:"14:40", k:"전시", title:"수원시립미술관 행궁 본관", how:"화성행궁 바로 옆", book:"10:00~18:00, 입장 마감 17:00. 성인 4,000원.", key:1, q:"수원시립미술관 행궁 본관"},
-    {t:"15:00", e:"16:30", k:"공방", title:"크리스마스 와인잔·접시 그리기 (핸드앤무드 도자기공방)", how:"장안구 수원천로392번길 11-11, 방화수류정 옆", book:"@mido_ceramic 프로필 링크의 네이버 예약, 선착순. 25일 예약이 열려 있음. 완성품은 구운 뒤 나중에 받음.", need:1, key:1, q:"핸드앤무드 도자기공방 수원행궁점"},
-    {t:"16:40", e:"17:20", k:"카페", title:"정지영 커피 로스터즈", how:"행궁동", book:WALK_IN, q:"정지영커피로스터즈 행궁"},
+    {t:"15:00", e:"16:10", k:"공방", title:"커플 향수 만들기 (뤼미에르 향수공방 수원)", how:"팔달구 신풍로 34-1 4층(신풍로23번길 52로 적은 글도 있어 예약 때 확인), 13:00~20:00", book:"100% 예약제, 약 1시간. 25일 영업·가격을 예약할 때 확인.", need:1, key:1, q:"뤼미에르 향수공방 행궁"},
+    {t:"16:20", e:"17:20", k:"카페", title:"정지영 커피 로스터즈", how:"행궁동", book:WALK_IN, q:"정지영커피로스터즈 행궁"},
     {t:"17:30", e:"19:00", k:"저녁", title:"운멜로키친 (파스타·뇨끼)", how:"행궁동", book:"캐치테이블 예약·줄서기. 25일 영업 확인.", need:1, key:1, q:"운멜로키친 행궁"},
     {t:"19:10", e:"19:50", k:"구경", title:"행궁동 소품샵", how:"콜하그, 봉쥬르 2호점 등", book:WALK_IN, q:"행궁동 소품샵"},
     {t:"20:00", e:"21:00", k:"이동", title:"행궁동 → 안산", legs:[
@@ -270,7 +270,7 @@ function render() {
   const c = COURSES.find(x => x.id === location.hash.slice(1)) || COURSES[0];
   list.querySelectorAll(".cbtn").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
   document.getElementById("sum").innerHTML = summary(c.id);
-  const key = "xmas-checks13-" + c.id, done = load(key);
+  const key = "xmas-checks14-" + c.id, done = load(key);
   const todo = c.stops.filter(s => s.need);
   main.innerHTML = `
   <div style="display:grid;gap:32px">
