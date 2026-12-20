@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 데이트 코스</title>
+<meta name="claude:search" content="크리스마스 데이트 코스 네 개를 여행 플래너처럼 보여 주는 모바일 페이지. 옆 목록에서 코스를 고르면 하루 시간표가 세로 줄로 이어지고, 지하철 노선도, 예약해야 할 곳과 확인하지 못한 것, 비 올 때 대안이 나온다. 여행 일정표, 다이어리 플래너와 비슷하다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --bg: #ffffff; --paper: #f6f7f5; --ink: #1b1f1d; --muted: #69716d; --line: #e1e5e2;
+  --accent: #b42318; --accent-soft: #fdecea; --warn: #8a5a00; --warn-soft: #fff4d6;
+  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121514; --paper: #1b1f1e; --ink: #eef2f0; --muted: #a3aca8; --line: #2c3331;
+    --accent: #ff8a7a; --accent-soft: #3a1c18; --warn: #f5c869; --warn-soft: #33290f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121514; --paper: #1b1f1e; --ink: #eef2f0; --muted: #a3aca8; --line: #2c3331;
+  --accent: #ff8a7a; --accent-soft: #3a1c18; --warn: #f5c869; --warn-soft: #33290f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.app { display: grid; grid-template-columns: 62px minmax(0, 1fr); }
+.side { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; background: var(--paper); border-right: 1px solid var(--line); padding: 16px 6px; }
+.side h2 { display: none; }
+.side nav { display: grid; gap: 2px; }
+.cbtn { position: relative; display: grid; justify-items: center; gap: 1px; padding: 9px 2px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.cbtn:hover { color: var(--ink); }
+.lt { font-size: 18px; font-weight: 800; line-height: 1.2; }
+.nm { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.full, .tg { display: none; }
+.cbtn[aria-current="true"] { background: var(--bg); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.cbtn[aria-current="true"] .lt::after { content: " ✓"; font-size: 13px; }
+@media (min-width: 760px) {
+  .app { grid-template-columns: 220px minmax(0, 1fr); }
+  .side { padding: 28px 14px; }
+  .side h2 { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 10px 12px; }
+  .cbtn { grid-template-columns: 26px 1fr; justify-items: start; align-items: baseline; column-gap: 8px; padding: 10px; text-align: left; }
+  .cbtn .lt { grid-row: span 2; font-size: 16px; }
+  .cbtn[aria-current="true"] .lt::after { content: ""; }
+  .cbtn[aria-current="true"]::after { content: "✓"; position: absolute; right: 12px; top: 12px; font-weight: 800; }
+  .short { display: none; }
+  .full { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .tg { display: block; font-size: 12px; }
+}
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 72px; display: grid; gap: 32px; min-width: 0; }
+header { display: grid; gap: 2px; }
+.date { font-size: 13px; font-weight: 600; color: var(--accent); }
+header h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; margin: 0; }
+
+.over { display: grid; gap: 16px; }
+.over h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.over h2 span { display: block; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); }
+.facts div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.facts div:nth-child(odd) { padding-right: 12px; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-size: 20px; font-weight: 700; }
+.route { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.note { margin: 0; padding: 12px 14px; background: var(--warn-soft); color: var(--ink); border-left: 4px solid var(--warn); border-radius: 8px; font-size: 14px; }
+.note b { color: var(--warn); }
+
+.ln { display: inline-block; padding: 0 8px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 12px; line-height: 1.8; white-space: nowrap; vertical-align: 1px; }
+.l1 { background: #0052a4; } .l2 { background: #00a84d; } .l3 { background: #ef7c1c; } .l4 { background: #00a5de; }
+.l5 { background: #996cac; } .l7 { background: #747f00; } .lsb { background: #f5a200; color: #1b1f1d; }
+
+section h3 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin: 0 0 10px; }
+.checks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.checks li { border-bottom: 1px solid var(--line); }
+.checks label { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; cursor: pointer; font-size: 15px; }
+.checks input { margin-top: 3px; accent-color: var(--accent); width: 18px; height: 18px; flex: 0 0 auto; }
+.checks input:checked + span { color: var(--muted); text-decoration: line-through; }
+.checks small { display: block; color: var(--muted); font-size: 13px; }
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.stop { position: relative; display: grid; gap: 4px; padding: 0 0 26px 26px; }
+.stop::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: -8px; width: 2px; background: var(--line); }
+.stop:last-child::before { display: none; }
+.stop::after { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.stop.key::after { background: var(--accent); border-color: var(--accent); }
+.when { font-size: 14px; font-weight: 700; color: var(--muted); }
+.stop.key .when { color: var(--accent); }
+.when i { font-style: normal; font-weight: 500; }
+.when em { font-style: normal; font-weight: 600; margin-left: 8px; padding: 0 7px; border-radius: 5px; background: var(--paper); font-size: 12px; }
+.stop h4 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; font-size: 14px; color: var(--ink); }
+.row > span:first-child { color: var(--muted); font-size: 12px; padding-top: 2px; }
+.badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-right: 5px; white-space: nowrap; background: var(--accent-soft); color: var(--accent); }
+.badge.w { background: var(--warn-soft); color: var(--warn); }
+.map { justify-self: start; margin-top: 4px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.map b { color: var(--muted); font-weight: 600; margin-right: 3px; }
+
+.metro { list-style: none; margin: 8px 0 0; padding: 12px 14px; background: var(--paper); border-radius: 12px; }
+.metro li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; }
+.st { position: relative; }
+.st::before { content: ""; position: absolute; left: 8px; width: 6px; top: 0; bottom: 0; background: linear-gradient(var(--up) 0 13px, var(--down) 13px 100%); }
+.dot { position: relative; z-index: 1; justify-self: center; margin-top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 4px solid var(--c); }
+.st.xfer .dot { width: 22px; height: 22px; margin-top: 2px; border: 5px solid var(--ink); }
+.st .nmx { font-weight: 700; font-size: 16px; }
+.st .act { display: block; font-size: 13px; color: var(--muted); }
+.st .tip { display: block; font-size: 13px; margin: 2px 0 4px; }
+.bar { justify-self: center; width: 6px; background: var(--c); min-height: 40px; }
+.seg.walk .bar { background: repeating-linear-gradient(var(--muted) 0 6px, transparent 6px 12px); width: 4px; }
+.seg > div { padding: 6px 0 8px; font-size: 14px; }
+.seg b { display: block; }
+.meta { display: block; color: var(--muted); font-size: 13px; }
+
+.rain { margin: 0; padding: 12px 14px; background: var(--paper); border-radius: 12px; font-size: 15px; }
+.src { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; }
+footer p { margin: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h2>코스</h2>
+    <nav id="list" aria-label="코스 고르기"></nav>
+  </aside>
+
+  <div class="wrap">
+    <header>
+      <span class="date">12월 25일(금) 크리스마스 · 안산 11:30 출발 · 12월 20일에 조사</span>
+      <h1>우리 데이트 코스</h1>
+    </header>
+    <main id="course" aria-live="polite"></main>
+    <footer>
+      <p>실시간 남은 자리는 예약 앱에 로그인해야 보여서 확인하지 못했음. 그래서 각 칸에 "확인한 것"과 "직접 확인할 것"을 나눠 적었음. 이동 시간은 대략이라 출발 전에 네이버 지도로 다시 확인할 예정임.</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+const M = q => "https://map.naver.com/p/search/" + encodeURIComponent(q);
+const WALK_IN = "현장 방문. 예약 없음.";
+const DINNER_NOTE = "크리스마스 저녁은 인기 매장이 이미 마감됐음(캐치테이블 사전예약은 최단 10초 마감). 캐치테이블에서 날짜·시간을 직접 보고, 안 되면 '취소 알림'을 켜 두기.";
+
+const COURSES = [
+ { id:"a", name:"잠실", short:"잠실", tag:"롯데타운 크리스마스 마켓", travel:"1시간 20분", back:"21:30", home:"22:50",
+   warn:"<b>확인 못 한 것</b> 12월 25일 마켓 입장권 남은 수량. 3차 예약이 12월 7일에 열렸다는 것까지만 확인됨. 롯데백화점몰·네이버 예약에서 25일 17:00~19:00 회차를 직접 확인해야 함.",
+   rain:"마켓은 야외 잔디광장이라 우산 필요. 비가 심하면 롯데월드몰 안 아쿠아리움(공식 홈페이지 사전 구매)으로 바꾸기.",
+   src:[["롯데타운 크리스마스 공식","https://www.lwt.co.kr/ko/christmas.do"],["예약 일정 정리(블로그)","https://solidapps.kr/blog/jamsil-lotte-town-christmas-market-reservation"]],
+   stops:[
+    {t:"11:30", e:"12:50", k:"이동", title:"안산 → 잠실역", legs:[
+      {l:"4", from:"중앙", dir:"진접·당고개 방면", n:17, m:40, to:"사당", tip:"2호선 '방배·강남 방면'으로 환승"},
+      {l:"2", dir:"방배·강남 방면", n:10, m:21, to:"잠실"}]},
+    {t:"13:00", e:"14:00", k:"점심", title:"롯데월드몰 점심", how:"잠실역 지하 연결", book:WALK_IN+" 25일은 줄이 길 수 있어 12:50 전에 줄 서기.", q:"롯데월드몰 맛집"},
+    {t:"14:15", e:"16:00", k:"활동", title:"석촌호수 산책 + 송리단길 카페", how:"잠실역 도보 15~20분, 호수 한 바퀴 2.5km", book:WALK_IN, q:"송리단길 카페"},
+    {t:"16:30", e:"16:50", k:"이동", title:"월드파크로", legs:[{mode:"도보", from:"송리단길", m:"20", to:"롯데월드타워 월드파크"}]},
+    {t:"17:00", e:"19:00", k:"마켓", title:"롯데타운 크리스마스 마켓", how:"롯데월드타워 월드파크 잔디광장. 대형 트리, 회전목마, 유럽풍 마켓", book:"무료 입장권은 롯데백화점몰·네이버 예약. 회차 17:00~19:00. 예약 시간보다 30분 넘게 늦으면 입장 제한. 패스트패스 15,000원. 운영 11:30~22:00, 입장 마감 21:30.", need:1, key:1, q:"롯데타운 크리스마스 마켓 월드파크"},
+    {t:"19:15", e:"20:45", k:"저녁", title:"잠실 저녁", how:"롯데월드몰·송리단길", book:DINNER_NOTE, need:1, key:1, q:"잠실 크리스마스 디너"},
+    {t:"21:30", e:"22:50", k:"이동", title:"잠실 → 안산", legs:[
+      {l:"2", from:"잠실", dir:"잠실새내·강남 방면", n:10, m:21, to:"사당", tip:"4호선 '오이도 방면'으로 환승"},
+      {l:"4", dir:"오이도 방면", n:17, m:40, to:"중앙"}]}
+   ]},
+ { id:"b", name:"여의도", short:"여의도", tag:"더현대 뉴욕 크리스마스 빌리지", travel:"1시간 15분", back:"20:30", home:"21:50",
+   warn:"<b>확인 못 한 것</b> 25일 입장 예약 남은 자리. 더현대 서울 H빌리지는 운영이 10:30~19:30이라 낮 시간에 가야 함. 1차 예약 방문일이 25일까지라는 것까지만 확인됨. 더현대Hi에서 직접 확인(네이버 예약인지 출처마다 달라 공식 공지 우선).",
+   rain:"H빌리지가 실내라 그대로 진행. 한강 산책만 더현대 안 카페로 바꾸기.",
+   src:[["더현대 서울 크리스마스 2026(블로그)","https://lightone.kr/thehyundai-seoul-christmas-village-2026/"],["현대백화점 공식 H빌리지","https://www.ehyundai.com/newPortal/group/GN/GNN000030_V.do?seq=591"]],
+   stops:[
+    {t:"11:30", e:"12:45", k:"이동", title:"안산 → 여의도역", legs:[
+      {l:"4", from:"중앙", dir:"진접·당고개 방면", n:7, m:16, to:"금정", tip:"1호선 '서울역 방면'으로 환승"},
+      {l:"1", dir:"서울역 방면", n:11, m:24, to:"신길", tip:"5호선 '마천·하남검단산 방면'으로 환승"},
+      {l:"5", dir:"마천·하남검단산 방면", n:1, m:2, to:"여의도"}]},
+    {t:"12:50", e:"13:45", k:"점심", title:"여의도 점심", how:"여의도역 3번 출구, 더현대까지 지하 무빙워크 약 500m", book:WALK_IN, q:"더현대 서울 식당"},
+    {t:"14:00", e:"15:30", k:"빌리지", title:"H빌리지 입장", how:"더현대 서울 5층 사운즈 포레스트. 80~90년대 뉴욕 거리, 높이 최대 10m 건물", book:"무료. 사전예약 1시간 단위, 계정당 최대 4명. 예약 시간보다 15분 넘게 늦으면 입장 불가, 재입장 불가. 예약이 안 되면 2~4층 QR 코드로 현장 대기 등록.", need:1, key:1, q:"더현대 서울 H빌리지"},
+    {t:"15:45", e:"17:15", k:"활동", title:"더현대 서울 구경 + 카페", how:"더현대 서울 안", book:WALK_IN, q:"더현대 서울 카페"},
+    {t:"17:30", e:"19:00", k:"저녁", title:"여의도 저녁", how:"더현대·IFC몰·여의도역 주변", book:DINNER_NOTE+" 여의도 파인다이닝은 24일 기준 대부분 마감 표시였음.", need:1, key:1, q:"여의도 크리스마스 디너"},
+    {t:"19:15", e:"20:15", k:"야간", title:"여의도 한강공원 야경", how:"더현대에서 도보 15분 안팎, 여의나루역 쪽", book:WALK_IN, q:"여의도한강공원"},
+    {t:"20:30", e:"21:50", k:"이동", title:"여의도 → 안산", legs:[
+      {mode:"도보", from:"한강공원", m:5, to:"여의나루역"},
+      {l:"5", dir:"방화 방면", n:2, m:4, to:"신길", tip:"1호선 '수원·천안 방면'으로 환승"},
+      {l:"1", dir:"수원·천안 방면", n:11, m:24, to:"금정", tip:"4호선 '오이도 방면'으로 환승"},
+      {l:"4", dir:"오이도 방면", n:7, m:16, to:"중앙"}]}
+   ]},
+ { id:"c", name:"명동·청계천·광화문", short:"명동", tag:"예약 없이 되는 야경 코스", travel:"1시간", back:"21:30", home:"22:50",
+   warn:"<b>확인한 것</b> 이 코스의 볼거리는 전부 무료이고 예약이 필요 없음. <b>확인 못 한 것</b> 저녁 식당 예약. 명동·광화문 쪽 25일 디너 예약 정보는 찾지 못했음. 운영 시간은 자료마다 달라서 출발 전 공식 공지 확인.",
+   rain:"청계천·광화문이 야외라 우산 필요. 비가 오면 롯데백화점 본점과 신세계 본점 안에서 오래 보내고, 청계천은 10분만 걷기.",
+   src:[["서울빛초롱축제·광화문 마켓 정리","https://rojico.com/ko-KR/blog/seoul-lantern-festival-gwanghwamun-market-2026/"],["명동 신세계 미디어파사드(블로그)","https://kr.trip.com/blog/christmas-attractions/"]],
+   stops:[
+    {t:"11:30", e:"12:30", k:"이동", title:"안산 → 명동역", legs:[
+      {l:"4", from:"중앙", dir:"진접·당고개 방면", n:26, m:58, to:"명동", note:"환승 없음"}]},
+    {t:"12:40", e:"13:40", k:"점심", title:"명동 점심", how:"명동역 바로 앞", book:WALK_IN+" 명동 점심은 줄이 길 수 있음.", q:"명동 점심"},
+    {t:"14:00", e:"16:00", k:"활동", title:"롯데백화점 본점 '드림 라이트 가든' + 장식 구경", how:"을지로입구역 쪽, 명동에서 도보 10분. 전구 2만 개 연출", book:WALK_IN, q:"롯데백화점 본점 크리스마스"},
+    {t:"16:15", e:"17:30", k:"카페", title:"카페 + 신세계 본점 트리", how:"명동역 쪽", book:WALK_IN, q:"신세계백화점 본점 크리스마스 트리"},
+    {t:"17:30", e:"18:00", k:"야간", title:"신세계 본점 미디어파사드", how:"신세계 본점 외벽. 17:00~24:00 상영, 1월 31일까지", book:WALK_IN, q:"신세계백화점 본점 미디어파사드"},
+    {t:"18:10", e:"19:30", k:"저녁", title:"저녁 (명동 또는 종로·광화문 쪽)", how:"청계천 가는 길에", book:DINNER_NOTE, need:1, key:1, q:"을지로입구 저녁"},
+    {t:"19:40", e:"20:30", k:"야간", title:"서울빛초롱축제 (청계천)", how:"청계광장~삼일교 1.2km, 광화문 쪽에서 시작", book:"무료. 매일 18:00~23:00. 예약 없음.", key:1, q:"청계천 서울빛초롱축제"},
+    {t:"20:30", e:"21:20", k:"야간", title:"광화문 마켓 + 네컷사진", how:"광화문광장·세종로공원, 청계광장에서 도보 5분", book:"무료. 금요일 17:30~22:30. 예약 없음.", key:1, q:"광화문 마켓"},
+    {t:"21:30", e:"22:50", k:"이동", title:"광화문 → 안산", legs:[
+      {mode:"도보", from:"광화문광장", m:5, to:"경복궁역"},
+      {l:"3", dir:"오금 방면", n:4, m:8, to:"충무로", tip:"4호선 '오이도 방면'으로 환승"},
+      {l:"4", dir:"오이도 방면", n:27, m:60, to:"중앙"}]}
+   ]},
+ { id:"d", name:"성수·뚝섬", short:"성수", tag:"한강 크리스마스 마켓 + 성수 코스요리", travel:"1시간 30분", back:"21:00", home:"22:30",
+   warn:"<b>확인한 것</b> 사델스 앳 키스는 25일 11:00~19:00 예약을 받고, 좌석이 차면 조기 마감됨. 뚝섬 마켓은 24~27일. <b>확인 못 한 것</b> 25일 남은 자리, 성수역에서 뚝섬한강공원 가는 정확한 길(공식 안내는 자양역 쪽). 마켓 운영 시간이 13:00~21:00과 14:00~21:00으로 엇갈림.",
+   rain:"마켓이 야외 한강공원이라 우산 필요. 비가 심하면 마켓을 빼고 성수 카페·편집숍 구경으로 채우기.",
+   src:[["한강 크리스마스 마켓 공식","https://www.hangangchristmas.co.kr/"],["사델스 앳 키스 예약 기사","https://news.nate.com/view/20261206n09746"],["대림창고 캐치테이블","https://app.catchtable.co.kr/ct/shop/daelimchanggobar"]],
+   stops:[
+    {t:"11:30", e:"13:00", k:"이동", title:"안산 → 성수역", legs:[
+      {l:"4", from:"중앙", dir:"진접·당고개 방면", n:17, m:40, to:"사당", tip:"2호선 '방배·강남 방면'으로 환승"},
+      {l:"2", dir:"방배·강남 방면", n:15, m:32, to:"성수"}]},
+    {t:"13:00", e:"14:00", k:"점심", title:"성수 가벼운 점심", how:"성수역 도보 5분", book:"현장 방문. 저녁이 코스요리라 가볍게. 줄 길면 테이블링 원격 줄서기.", q:"성수역 점심"},
+    {t:"14:15", e:"15:30", k:"활동", title:"성수 구경 + 카페", how:"연무장길", book:WALK_IN, q:"성수 연무장길 카페"},
+    {t:"15:45", e:"16:15", k:"이동", title:"뚝섬한강공원으로", legs:[{mode:"택시", from:"성수", m:"10~15", to:"뚝섬한강공원 (청담대교 하부)", text:"공식 안내는 7호선 자양역 도보. 네이버 지도로 길 확인"}]},
+    {t:"16:30", e:"17:45", k:"마켓", title:"로맨틱한강 크리스마스 마켓", how:"뚝섬한강공원 청담대교 하부·자벌레 일대", book:"25일~27일 오후 운영(~21:00). 별도 입장료는 확인 안 됨. 펀서울 페이지에 '예약하기' 버튼이 있어 공식 누리집에서 예약 여부 확인.", key:1, q:"뚝섬한강공원 크리스마스 마켓"},
+    {t:"18:00", e:"18:20", k:"이동", title:"성수로 돌아가기", legs:[{mode:"택시", from:"뚝섬한강공원", m:"10~15", to:"성수"}]},
+    {t:"18:30", e:"20:15", k:"저녁", title:"사델스 앳 키스 (키스 서울 3~4층)", how:"성수동", book:"캐치테이블·네이버 예약, 2~4인 단위. 1인 118,000원, 채끝 스테이크로 바꾸면 +30,000원. 25일 예약 시간대 11:00~19:00(이 안에서 가장 늦은 시간을 노리기).", need:1, key:1, q:"사델스 앳 키스 성수"},
+    {t:"18:30", e:"20:15", k:"대안", title:"안 되면 대림창고 다이닝 & 바", how:"성수동", book:"12월 24~27일 크리스마스 한정 코스. 고등어 코스 85,000원, 스테이크 코스 95,000원. 캐치테이블 또는 전화 02-462-2200.", need:1, q:"대림창고 다이닝 & 바"},
+    {t:"21:00", e:"22:30", k:"이동", title:"성수 → 안산", legs:[
+      {l:"2", from:"성수", dir:"건대입구·잠실 방면", n:15, m:32, to:"사당", tip:"4호선 '오이도 방면'으로 환승"},
+      {l:"4", dir:"오이도 방면", n:17, m:40, to:"중앙"}]}
+   ]}
+];
+
+const list = document.getElementById("list");
+const main = document.getElementById("course");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COLOR = { "1":"#0052a4", "2":"#00a84d", "3":"#ef7c1c", "4":"#00a5de", "5":"#996cac", "7":"#747f00", "수인분당":"#f5a200" };
+const badge = l => `<span class="ln ${l === "수인분당" ? "lsb" : "l" + l}">${l === "수인분당" ? "수인분당선" : l + "호선"}</span>`;
+const lines = s => esc(s).replace(/수인분당선|([1-57])호선/g, (m, n) => badge(n || "수인분당"));
+const stn = (g, name) => g.l ? name + "역" : name;
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch { return {}; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+list.innerHTML = COURSES.map(c => `
+  <button class="cbtn" data-id="${c.id}" aria-label="${c.id.toUpperCase()}코스 ${esc(c.name)}">
+    <span class="lt">${c.id.toUpperCase()}</span>
+    <span class="nm short">${esc(c.short)}</span>
+    <span class="full">${esc(c.name)}</span>
+    <span class="tg">${esc(c.tag)}</span>
+  </button>`).join("");
+list.addEventListener("click", e => { const b = e.target.closest(".cbtn"); if (b) location.hash = b.dataset.id; });
+
+function metro(legs) {
+  let h = "";
+  legs.forEach((g, i) => {
+    const c = g.l ? COLOR[g.l] : "var(--muted)";
+    if (i === 0) h += `<li class="st" style="--c:${c};--up:transparent;--down:${c}"><span class="dot"></span><div><span class="nmx">${esc(stn(g, g.from))}</span><span class="act">${g.l ? badge(g.l) + " 승차" : esc(g.mode) + " 출발"}</span></div></li>`;
+    h += `<li class="seg ${g.l ? "" : "walk"}" style="--c:${c}"><span class="bar"></span><div>` +
+      (g.l ? `<b>${esc(g.dir)}</b><span class="meta">${g.n}개 역 · 약 ${g.m}분</span>` : `<b>${esc(g.mode)} 약 ${g.m}분</b>`) +
+      (g.note || g.text ? `<span class="meta">${lines(g.note || g.text)}</span>` : "") + `</div></li>`;
+    const next = legs[i + 1];
+    h += `<li class="st ${next ? "xfer" : ""}" style="--c:${c};--up:${c};--down:${next ? (next.l ? COLOR[next.l] : "var(--muted)") : "transparent"}"><span class="dot"></span><div><span class="nmx">${esc(stn(g, g.to))}</span><span class="act">${next ? "하차" : "도착"}</span>${g.tip ? `<span class="tip">${lines(g.tip)}</span>` : ""}</div></li>`;
+  });
+  return `<ol class="metro">${h}</ol>`;
+}
+
+function routeLine(legs) {
+  return legs.map((g, i) => (g.l ? badge(g.l) : esc(g.mode)) + (i < legs.length - 1 ? ` → ${esc(g.to)} →` : "")).join(" ");
+}
+
+function render() {
+  const c = COURSES.find(x => x.id === location.hash.slice(1)) || COURSES[0];
+  list.querySelectorAll(".cbtn").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
+  const key = "xmas-checks-" + c.id, done = load(key);
+  const todo = c.stops.filter(s => s.need);
+  main.innerHTML = `
+  <div style="display:grid;gap:32px">
+    <div class="over">
+      <h2>${c.id.toUpperCase()}. ${esc(c.name)}<span>${esc(c.tag)}</span></h2>
+      <dl class="facts">
+        <div><dt>안산 출발</dt><dd>11:30</dd></div>
+        <div><dt>가는 시간</dt><dd>${esc(c.travel)}</dd></div>
+        <div><dt>귀가 출발</dt><dd>${esc(c.back)}</dd></div>
+        <div><dt>안산 도착</dt><dd>${esc(c.home)}</dd></div>
+      </dl>
+      <p class="route">${routeLine(c.stops[0].legs)}</p>
+      <p class="note">${c.warn}</p>
+    </div>
+    <section>
+      <h3>미리 예약·확인 ${todo.length}개</h3>
+      <ul class="checks">${todo.map((s, i) => `<li><label for="ck-${c.id}-${i}"><input type="checkbox" id="ck-${c.id}-${i}" data-i="${i}" ${done[i] ? "checked" : ""}><span><b>${esc(s.title)}</b><small>${esc(s.book)}</small></span></label></li>`).join("")}</ul>
+    </section>
+    <section>
+      <h3>시간표</h3>
+      <ol class="timeline">${c.stops.map(s => `
+        <li class="stop ${s.key ? "key" : ""}">
+          <span class="when">${s.t}<i> – ${s.e}</i><em>${esc(s.k)}</em></span>
+          <h4>${esc(s.title)}</h4>
+          ${s.legs ? metro(s.legs) : ""}
+          ${s.how ? `<div class="row"><span>위치</span><span>${lines(s.how)}</span></div>` : ""}
+          ${s.book ? `<div class="row"><span>예약</span><span>${s.need ? '<span class="badge">예약 확인</span>' : ""}${esc(s.book)}</span></div>` : ""}
+          ${s.q ? `<a class="map" href="${M(s.q)}" target="_blank" rel="noopener"><b>네이버 지도</b> ${esc(s.q)}&nbsp;↗</a>` : ""}
+        </li>`).join("")}
+      </ol>
+    </section>
+    <section>
+      <h3>비 오면</h3>
+      <p class="rain">${esc(c.rain)}</p>
+    </section>
+    <section>
+      <h3>근거</h3>
+      <ul class="src">${c.src.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>
+    </section>
+  </div>`;
+  main.querySelectorAll(".checks input").forEach(inp => inp.addEventListener("change", () => {
+    done[inp.dataset.i] = inp.checked; save(key, done);
+  }));
+}
+addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+render();
+</script>
+</body>
+</html>
