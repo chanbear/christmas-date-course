@@ -58,6 +58,14 @@ header { display: grid; gap: 2px; }
 .date { font-size: 13px; font-weight: 600; color: var(--accent); }
 header h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; margin: 0; }
 
+.sum h2 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin: 0 0 10px; }
+.sum ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sum a { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; padding: 12px 8px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.sum a[aria-current="true"] { background: var(--accent-soft); }
+.sum .lt { grid-row: span 3; color: var(--accent); }
+.sum b { font-size: 15px; }
+.sum span.flow { font-size: 14px; }
+.sum small { font-size: 12px; color: var(--muted); }
 .over { display: grid; gap: 16px; }
 .over h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .over h2 span { display: block; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
@@ -133,6 +141,7 @@ footer p { margin: 0; }
       <span class="date">12월 25일(금) 크리스마스 · 안산 11:30 출발 · 12월 20일에 조사</span>
       <h1>우리 데이트 코스</h1>
     </header>
+    <nav id="sum" class="sum" aria-label="코스 요약"></nav>
     <main id="course" aria-live="polite"></main>
     <footer>
       <p>실내 위주로 짬. 점심은 뺐으니 출발 전에 든든히 먹기. 블로그·기사·공식 안내에 더해 12월 20일에 인스타그램 게시물을 확인해 반영함. 실시간 남은 자리는 예약 앱에 로그인해야 보여서 확인하지 못했음. 그래서 각 칸에 "확인한 것"과 "직접 확인할 것"을 나눠 적었음. 이동 시간은 대략이라 출발 전에 네이버 지도로 다시 확인할 예정임.</p>
@@ -146,7 +155,7 @@ const WALK_IN = "현장 방문. 예약 없음.";
 const DINNER_NOTE = "크리스마스 저녁은 인기 매장이 이미 마감됐음(캐치테이블 사전예약은 최단 10초 마감). 캐치테이블에서 날짜·시간을 직접 보고, 안 되면 '취소 알림'을 켜 두기.";
 
 const COURSES = [
- { id:"a", name:"홍대·연남", short:"홍대", tag:"베이킹 + 향수 공방 + 연남 파스타", travel:"1시간 20분", back:"20:10", home:"21:30",
+ { id:"a", name:"홍대·연남", short:"홍대", tag:"커플 베이킹 + 연남 파스타", travel:"1시간 20분", back:"20:10", home:"21:30",
    warn:"<b>확인한 것</b> 연플레이스 연남점은 커플 베이킹 매일 11:30~20:30, 1인 29,000~39,000원(공식 누리집). 뮬 연남 12:00~23:00(16~17시 쉼). <b>확인 못 한 것</b> 베이킹·식당의 25일 남은 자리.",
    rain:"모두 실내. 가게 사이를 걸을 때만 우산 필요.",
    src:[["연플레이스 베이킹 공식","https://www.yeonplace.com/baking"],["뮬 연남(테이블링)","https://www.tabling.co.kr/place/68351daba71996ff43b4bba8"],["카멜로연남(식신)","https://www.siksinhot.com/P/1264419"]],
@@ -155,7 +164,7 @@ const COURSES = [
       {l:"4", from:"중앙", dir:"진접·당고개 방면", n:17, m:40, to:"사당", tip:"2호선 '낙성대·신도림 방면'으로 환승"},
       {l:"2", dir:"낙성대·신도림 방면", n:13, m:28, to:"홍대입구", note:"시간은 어림값"}]},
     {t:"13:10", e:"14:40", k:"베이킹", title:"연플레이스 연남점 커플 베이킹", how:"홍대입구역 3번 출구에서 도보 약 8분. 재료·앞치마 준비됨", book:"공식 누리집에서 13시 회차 예약. 만든 것은 포장해 가져감.", need:1, key:1, q:"연플레이스 연남점"},
-    {t:"15:00", e:"16:30", k:"공방", title:"커플 향수 만들기 (닷노트)", how:"홍대입구역 주변. 자료마다 주소가 달라 예약 때 확인", book:"전화 0507-1394-5824 로 25일 예약. 2인 50ml 2병 88,200원(예약 플랫폼 표기), 약 1시간 30분.", need:1, key:1, q:"홍대향수공방 닷노트"},
+    {t:"15:00", e:"17:10", k:"구경", title:"연남 소품샵·카페", how:"홍대입구역에서 연남동 골목 쪽. 만든 상자 챙기기", book:WALK_IN, q:"연남동 소품샵"},
     {t:"17:30", e:"19:00", k:"저녁", title:"뮬 연남 (파스타)", how:"연남동. 안 되면 카멜로연남(12:00~21:00)", book:"디너는 예약 필요. 전화 070-4795-9982.", need:1, key:1, q:"뮬 연남"},
     {t:"19:10", e:"20:00", k:"디저트", title:"연남 카페", how:"만든 베이킹 상자를 챙기기", book:WALK_IN, q:"연남동 카페"},
     {t:"20:10", e:"21:30", k:"이동", title:"홍대입구 → 안산", legs:[
@@ -163,14 +172,14 @@ const COURSES = [
       {l:"4", dir:"오이도 방면", n:17, m:40, to:"중앙"}]}
    ]},
  { id:"b", name:"행궁동 반지", short:"반지", tag:"반지공방 + 포토부스 + 태리주택", travel:"50분", back:"19:10", home:"20:10",
-   warn:"<b>중요</b> 태리주택은 공휴일 예약을 안 받아 현장 대기. <b>확인한 것</b> 태리주택 11:30~21:30. <b>확인 못 한 것</b> 반지공방의 25일 예약(1년 넘은 안내 기준).",
+   warn:"<b>중요</b> 태리주택은 공휴일 예약을 안 받아 현장 대기. <b>확인한 것</b> 태리주택 11:30~21:30. <b>확인 못 한 것</b> 반지공방의 25일 예약(공식 누리집에 금요일 영업으로 표시, 남은 자리는 예약 화면에서).",
    rain:"공방·카페는 실내. 걸을 때만 우산 필요.",
-   src:[["위에트 수원행궁 반지공방(당근)","https://www.daangn.com/kr/local-profile/%EC%9C%84%EC%97%90%ED%8A%B8-%EC%88%98%EC%9B%90%ED%96%89%EA%B6%81-13ova85wkz6s/"],["인스타: 태리주택 행궁본점","https://www.instagram.com/p/DetzHnaOA5i/"]],
+   src:[["위에트 수원행궁 공식","https://weatt-suwonpalace.imweb.me/lookaround"],["인스타: 태리주택 행궁본점","https://www.instagram.com/p/DetzHnaOA5i/"]],
    stops:[
     {t:"11:30", e:"12:20", k:"이동", title:"안산 → 행궁동", legs:[
       {l:"수인분당", from:"중앙", dir:"수원·왕십리 방면", n:7, m:25, to:"수원", tip:"버스나 택시로 갈아타기", note:"시간은 어림값"},
       {mode:"버스·택시", from:"수원역", m:"15~20 (어림값)", to:"행궁동", text:"버스 번호는 네이버 지도로 확인"}]},
-    {t:"12:40", e:"14:30", k:"공방", title:"커플링 만들기 (위에트 수원행궁)", how:"팔달구 장안동 28-4 2층(신풍로 69로 적힌 곳도 있어 예약 때 확인), 10:00~19:00. 안 되면 아뜰리에호수 수원행궁", book:"당근 채팅으로 예약, 예약금 1인 30,000원(안내 기준).", need:1, key:1, q:"위에트 수원행궁"},
+    {t:"12:40", e:"14:30", k:"공방", title:"커플링 만들기 (위에트 수원행궁)", how:"팔달구 신풍로 69 A동 2층, 수~일 10:00~19:00(마지막 접수 18:00). 안 되면 아뜰리에호수 수원행궁", book:"공식 누리집의 예약하기에서 25일 선택. 1인 75,000원부터, 당일 수령(가격표 기준).", need:1, key:1, q:"위에트 수원행궁"},
     {t:"14:40", e:"15:40", k:"카페", title:"카페 그루비", how:"오두막 분위기 카페", book:WALK_IN, q:"행궁동 카페 그루비"},
     {t:"15:50", e:"16:50", k:"사진", title:"포토부스 온톨로지아", how:"신풍로63번길 11-2 1층, 11:00~22:00", book:"현장 방문. 6,000원(게시물 기준).", q:"온톨로지아 행궁동"},
     {t:"17:00", e:"19:00", k:"저녁", title:"태리주택 (이탈리안)", how:"팔달구 화서문로31번길 8-12", book:"공휴일 예약 불가. 17시에 가서 대기. 줄이 너무 길면 로우파이브(피자).", need:1, key:1, q:"태리주택 행궁본점"},
@@ -178,16 +187,17 @@ const COURSES = [
       {mode:"버스·택시", from:"행궁동", m:"15~20 (어림값)", to:"수원역", text:"네이버 지도로 확인"},
       {l:"수인분당", from:"수원", dir:"오이도·인천 방면", n:7, m:25, to:"중앙"}]}
    ]},
- { id:"c", name:"행궁동 터프팅", short:"터프팅", tag:"미술관 + 터프팅 공방 + 파스타", travel:"50분", back:"20:00", home:"21:00",
-   warn:"<b>확인한 것</b> 터프팅 공방 정보는 오래됐을 수 있는 등록 정보 기준. 수원시립미술관 행궁 본관은 동절기 10:00~18:00, 성인 4,000원. <b>확인 못 한 것</b> 터프팅 공방 25일 영업과 걸리는 시간, 미술관 공휴일 일정, 운멜로키친 25일 자리.",
+ { id:"c", name:"행궁동 도자기", short:"도자기", tag:"미술관 + 도자기 공방 + 파스타", travel:"50분", back:"20:00", home:"21:00",
+   warn:"<b>확인한 것</b> 도자기 공방은 12월 24·25일 예약을 열었음(11월 26일 공식 인스타). 25일(금)은 미술관 정기 휴관일(월)이 아님. 운멜로키친은 11:30~21:30, 15:00~16:30 쉼(블로그·맛집 사이트). 수원시립미술관 행궁 본관은 동절기 10:00~18:00, 성인 4,000원. <b>확인 못 한 것</b> 공방 남은 자리, 운멜로키친 25일 자리.",
    rain:"미술관·공방·카페는 실내. 걸을 때만 우산 필요.",
-   src:[["센이모노 행궁동 터프팅(당근)","https://www.daangn.com/kr/local-profile/%EC%84%BC%EC%9D%B4%EB%AA%A8%EB%85%B8-%ED%96%89%EA%B6%81%EB%8F%99-%ED%84%B0%ED%94%84%ED%8C%85-rh63xz6zvvre/"],["운멜로키친(다이닝코드)","https://www.diningcode.com/profile.php?rid=EKiK8Gu21EP4"],["수원시립미술관 관람 안내","https://suma.suwon.go.kr/views/info.do"]],
+   src:[["인스타: 크리스마스 예약 오픈","https://www.instagram.com/p/DgM6tgDGBll/"],["운멜로키친(다이닝코드)","https://www.diningcode.com/profile.php?rid=EKiK8Gu21EP4"],["수원시립미술관 관람 안내","https://suma.suwon.go.kr/views/info.do"]],
    stops:[
     {t:"11:30", e:"12:20", k:"이동", title:"안산 → 행궁동", legs:[
       {l:"수인분당", from:"중앙", dir:"수원·왕십리 방면", n:7, m:25, to:"수원", tip:"버스나 택시로 갈아타기", note:"시간은 어림값"},
       {mode:"버스·택시", from:"수원역", m:"15~20 (어림값)", to:"행궁동", text:"네이버 지도로 확인"}]},
     {t:"12:40", e:"14:40", k:"전시", title:"수원시립미술관 행궁 본관", how:"화성행궁 바로 옆", book:"10:00~18:00, 입장 마감 17:00. 성인 4,000원.", key:1, q:"수원시립미술관 행궁 본관"},
-    {t:"14:50", e:"17:20", k:"공방", title:"터프팅 미니 러그 만들기 (센이모노 행궁동)", how:"팔달구 정조로860번길 22, 화요일 휴무", book:"25일(금) 예약 필수로 확인. 미니 러그 60,000원(등록 정보, 시점 불명). 0504-2540-5273.", need:1, key:1, q:"센이모노 행궁동"},
+    {t:"15:00", e:"16:30", k:"공방", title:"크리스마스 와인잔·접시 그리기 (핸드앤무드 도자기공방)", how:"장안구 수원천로392번길 11-11, 방화수류정 옆", book:"@mido_ceramic 프로필 링크의 네이버 예약, 선착순. 25일 예약이 열려 있음. 완성품은 구운 뒤 나중에 받음.", need:1, key:1, q:"핸드앤무드 도자기공방 수원행궁점"},
+    {t:"16:40", e:"17:20", k:"카페", title:"정지영 커피 로스터즈", how:"행궁동", book:WALK_IN, q:"정지영커피로스터즈 행궁"},
     {t:"17:30", e:"19:00", k:"저녁", title:"운멜로키친 (파스타·뇨끼)", how:"행궁동", book:"캐치테이블 예약·줄서기. 25일 영업 확인.", need:1, key:1, q:"운멜로키친 행궁"},
     {t:"19:10", e:"19:50", k:"구경", title:"행궁동 소품샵", how:"콜하그, 봉쥬르 2호점 등", book:WALK_IN, q:"행궁동 소품샵"},
     {t:"20:00", e:"21:00", k:"이동", title:"행궁동 → 안산", legs:[
@@ -195,13 +205,13 @@ const COURSES = [
       {l:"수인분당", from:"수원", dir:"오이도·인천 방면", n:7, m:25, to:"중앙"}]}
    ]},
  { id:"d", name:"이촌·용산", short:"용산", tag:"박물관 + 케이크 만들기 + 파스타", travel:"50분", back:"20:30", home:"21:25",
-   warn:"<b>확인한 것</b> 4호선 환승 없이 감. 연플레이스 용산점은 12월 21일에 열고 신용산역 4분, 크리스마스 케이크 만들기 45,000원(공식 누리집). <b>확인 못 한 것</b> 25일 남은 자리, 박물관 25일 관람시간, 쌤쌤쌤 25일 영업.",
+   warn:"<b>확인한 것</b> 국립중앙박물관은 금요일 9:30~17:30, 25일은 휴관일이 아님(공식 누리집). 4호선 환승 없이 감. 연플레이스 용산점은 12월 21일에 열고 신용산역 4분, 크리스마스 케이크 만들기 45,000원(공식 누리집). <b>확인 못 한 것</b> 25일 남은 자리, 쌤쌤쌤 25일 영업.",
    rain:"전부 실내.",
    src:[["연플레이스 베이킹 공식","https://www.yeonplace.com/baking"],["인스타: 용산 맛집·카페","https://www.instagram.com/p/DViJZpJkfhC/"]],
    stops:[
     {t:"11:30", e:"12:20", k:"이동", title:"안산 → 이촌역", legs:[
       {l:"4", from:"중앙", dir:"진접·당고개 방면", n:20, m:48, to:"이촌", note:"환승 없음. 시간은 어림값"}]},
-    {t:"12:30", e:"14:00", k:"전시", title:"국립중앙박물관", how:"이촌역에서 박물관 나들길로 연결", book:"상설전시는 예약 없이 관람. 25일 시간은 누리집 확인.", need:1, key:1, q:"국립중앙박물관"},
+    {t:"12:30", e:"14:00", k:"전시", title:"국립중앙박물관", how:"이촌역에서 박물관 나들길로 연결", book:"상설전시는 예약 없이 무료. 9:30~17:30, 입장 마감 17:00.", need:1, key:1, q:"국립중앙박물관"},
     {t:"14:05", e:"14:15", k:"이동", title:"이촌 → 신용산", legs:[{l:"4", from:"이촌", dir:"삼각지·서울역 방면", n:1, m:3, to:"신용산"}]},
     {t:"14:20", e:"16:00", k:"베이킹", title:"크리스마스 케이크 만들기 (연플레이스 용산점)", how:"신용산역 도보 4분, 용리단길 3층", book:"새로 여는 지점이라 누리집에서 25일 예약 확인. 들고 다니기 부담되면 버터쿠키(35,000원)로.", need:1, key:1, q:"연플레이스 용산점"},
     {t:"16:10", e:"17:20", k:"구경", title:"아이파크몰 산타 포토존·산리오", how:"용산 아이파크몰. 산리오 기프트숍은 6층", book:"산리오는 네이버 사전 예약이 있어야 편함. 없으면 포토존만.", q:"용산 아이파크몰"},
@@ -249,10 +259,18 @@ function routeLine(legs) {
   return legs.map((g, i) => (g.l ? badge(g.l) : esc(g.mode)) + (i < legs.length - 1 ? ` → ${esc(g.to)} →` : "")).join(" ");
 }
 
+function summary(cur) {
+  return `<h2>코스 요약</h2><ul>${COURSES.map(c => `<li><a href="#${c.id}" aria-current="${c.id === cur}">
+    <span class="lt">${c.id.toUpperCase()}</span><b>${esc(c.name)}</b>
+    <span class="flow">${esc(c.stops.filter(s => s.k !== "이동").map(s => s.title.replace(/ *\([^)]*\)/g, "")).join(" → "))}</span>
+    <small>안산 도착 ${esc(c.home)}</small></a></li>`).join("")}</ul>`;
+}
+
 function render() {
   const c = COURSES.find(x => x.id === location.hash.slice(1)) || COURSES[0];
   list.querySelectorAll(".cbtn").forEach(b => b.setAttribute("aria-current", b.dataset.id === c.id));
-  const key = "xmas-checks11-" + c.id, done = load(key);
+  document.getElementById("sum").innerHTML = summary(c.id);
+  const key = "xmas-checks13-" + c.id, done = load(key);
   const todo = c.stops.filter(s => s.need);
   main.innerHTML = `
   <div style="display:grid;gap:32px">
